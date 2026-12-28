@@ -293,5 +293,16 @@ face();
 <script src="live.js"></script>
 <script src="top.js"></script>
 <script src="cal.js"></script>
+  <div id="gate" style="position:fixed;inset:0;z-index:100;background:#0d121b;display:flex;align-items:center;justify-content:center;padding:24px">
+  <div>
+    <h2>Войди, чтобы играть</h2>
+    <p>несохраняем твою почту для входа и модерации.</p>
+    <button id="gateBtn">Войти через Google</button>
+  </div>
+</div>
+<script>
+$("gateBtn").onclick=()=>$("google").click();
+if(window.db)db.auth.onAuthStateChange((e,session)=>{$("gate").hidden=!!session});
+</script>
 </body>
 </html>
