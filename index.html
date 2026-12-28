@@ -289,7 +289,6 @@ face();
 });
 })();
 </script>
-<script src="bg.js"></script>
 <script src="live.js"></script>
 <script src="top.js"></script>
 <script src="cal.js"></script>
@@ -357,10 +356,10 @@ const add=(box,word,img,n,p,c)=>{
 add(CASES[0],"Монеты","coin.jpg",10,50,"#8aa3ba");
 add(CASES[0],"Монеты","coin.jpg",200,18,"#4b7bff");
 add(CASES[0],"Монеты","coin.jpg",500,7,"#ffcc33");
-add(CASES[2],"Купюры","cash.jpg",100,25,"#7fa86a");
-add(CASES[2],"Купюры","cash.jpg",300,15,"#4b7bff");
-add(CASES[2],"Купюры","cash.jpg",600,7,"#8847ff");
-add(CASES[2],"Купюры","cash.jpg",1500,3,"#ffcc33");
+add(CASES[2],"билеты","cash.jpg",100,25,"#7fa86a");
+add(CASES[2],"билеты","cash.jpg",300,15,"#4b7bff");
+add(CASES[2],"билеты","cash.jpg",600,7,"#8847ff");
+add(CASES[2],"билеты","cash.jpg",1500,3,"#ffcc33");
 BONUS.p.splice(10,3,99.9,0,0);
 
 // стили
@@ -423,6 +422,62 @@ $("sellYes").onclick=()=>{
   save();draw();
 };
 choose(box);show("pageMenu");
+}
+  </script>
+  <script>
+{
+document.head.insertAdjacentHTML("beforeend",`<style>
+html{background:linear-gradient(#071226,#123a66 55%,#5f8fbd) fixed}
+body{background:transparent!important;min-height:100vh}
+#invPage{position:fixed;inset:0;z-index:55;overflow:auto;padding:16px;background:radial-gradient(circle at top,#1d4f85,#08111f 70%)}
+#filters{display:flex;gap:6px;overflow-x:auto}
+#filters button{width:auto;flex:none;padding:8px 14px;font-size:14px}
+#snow{position:fixed;left:0;top:0;pointer-events:none;z-index:58}
+</style>`);
+
+document.body.insertAdjacentHTML("beforeend",'<div id="invPage" hidden><button id="invClose" class="alt">← Назад</button><h2>Инвентарь</h2><div id="filters"></div><button id="sort" class="alt">Сначала дорогие</button><p id="none" hidden>Здесь пока пусто</p></div><canvas id="snow"></canvas>');
+$("inv").previousElementSibling.hidden=true;
+$("invPage").append($("inv"));
+
+const groups={"Все":null,"Обычные":["#8aa3ba","#4b7bff"],"Редкие":["#8847ff"],"Эпические":["#d64dff"],"Легендарные":["#ffcc33"],"Мифические":["#ff1a1a","#ff4d4d"]};
+let group="Все",dir=-1;
+const apply=()=>{
+  let n=0;
+  $("inv").querySelectorAll("[data-i]").forEach(el=>{
+    const x=items[el.dataset.i],ok=!groups[group]||groups[group].includes(x.c);
+    el.style.display=ok?"":"none";el.style.order=x.v*dir;n+=ok;
+  });
+  $("none").hidden=n>0;
+  $("inv").querySelectorAll("small").forEach(e=>e.hidden=true);
+  $("filters").innerHTML=Object.keys(groups).map(g=>`<button class="${g===group?"":"alt"}" data-g="${g}">${g}</button>`).join("");
+};
+const oldDraw=draw;
+draw=()=>{oldDraw();apply()};
+$("filters").onclick=e=>{if(e.target.dataset.g){group=e.target.dataset.g;apply()}};
+$("sort").onclick=()=>{dir=-dir;$("sort").textContent=dir<0?"Сначала дорогие":"Сначала дешёвые";apply()};
+
+document.querySelector("#sheet nav").insertAdjacentHTML("beforeend",'<button id="invOpen">🎒 Инвентарь</button>');
+$("invOpen").onclick=()=>{sheet(false);$("invPage").hidden=false;document.body.style.overflow="hidden";draw()};
+$("invClose").onclick=()=>{$("invPage").hidden=true;document.body.style.overflow=""};
+
+// снег
+const c=$("snow"),g=c.getContext("2d");
+const size=()=>{c.width=innerWidth;c.height=innerHeight};
+size();addEventListener("resize",size);
+const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.5+.7}));
+const snow=t=>{
+  g.clearRect(0,0,c.width,c.height);
+  flakes.forEach((f,i)=>{
+    f.y=(f.y+f.r*.0004)%1;
+    g.fillStyle=`rgba(255,255,255,${.25+f.r/5})`;
+    g.beginPath();
+    g.arc(f.x*c.width+Math.sin(t/1500+i)*15,f.y*c.height,f.r,0,7);
+    g.fill();
+  });
+  requestAnimationFrame(snow);
+};
+requestAnimationFrame(snow);
+draw();
 }
   </script>
 </body>
