@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ice Case</title>
+<meta name="claude:search" content="Симулятор открытия кейса Ice Case в ледяном стиле. Можно крутить кейс за игровые монеты, собирать предметы в инвентарь и брать ежедневный бонус. Реальных денег и призов нет.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d121b;color:#e8f4ff;font:16px system-ui,sans-serif;text-align:center}
+main{max-width:520px;margin:auto;padding:16px}img{max-width:100%;mix-blend-mode:screen}
+h1{margin:8px 0;letter-spacing:4px;color:#8fd0ff;text-shadow:0 0 16px #2a8cff}
+button{font:600 17px system-ui;border:0;border-radius:10px;padding:14px;width:100%;margin:6px 0;background:#2a8cff;color:#fff}
+button:disabled{opacity:.45}.alt{background:#14263a}
+#reel{position:relative;overflow:hidden;height:130px;margin:12px 0;border:1px solid #234;border-radius:10px}
+#reel:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff}
+#strip{display:flex;height:100%}
+.item{flex:0 0 110px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;border-bottom:4px solid var(--c);font-size:13px}
+.item img{height:75px;object-fit:contain}.item b{font-size:48px;line-height:75px}
+#inv,#odds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#inv .item,#odds .item{height:125px}
+small{color:#8aa3ba}
+nav{display:flex;gap:8px}
+.fade{mix-blend-mode:normal;-webkit-mask-image:radial-gradient(closest-side,#000 75%,transparent);mask-image:radial-gradient(closest-side,#000 75%,transparent)}
+#reel{height:150px;border:2px solid #2a8cff;box-shadow:0 0 22px #2a8cff66,inset 0 0 30px #000;background:#05080d;transition:box-shadow .3s}
+#reel.spin{box-shadow:0 0 38px #2a8cffcc}
+#reel:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#000,transparent 28%,transparent 72%,#000)}
+#reel:after{z-index:3;width:3px;margin-left:-1px;background:#ffd34d;box-shadow:0 0 12px #ffb300}
+#strip{will-change:transform}
+#strip .item{background:linear-gradient(transparent 45%,color-mix(in srgb,var(--c) 45%,#000));border-right:1px solid #ffffff14}
+#strip .item img{mix-blend-mode:normal;border-radius:8px}
+#strip .win{animation:win .6s ease-out;background:radial-gradient(circle,color-mix(in srgb,var(--c) 75%,#000),#000 80%)}
+@keyframes win{40%{transform:scale(1.15)}}
+.pop{font-size:20px;font-weight:700;animation:win .5s ease-out}
+#caseImg.opening{animation:shake 1s ease-in}
+@keyframes shake{10%,30%,50%,70%{transform:translateX(-7px) rotate(-2deg)}20%,40%,60%,80%{transform:translateX(7px) rotate(2deg)}90%{transform:scale(1.18);filter:brightness(2.2)}}
+.bit{position:fixed;left:50%;top:55%;width:8px;height:12px;z-index:50;pointer-events:none;animation:bit 1.4s ease-out both}
+@keyframes bit{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+#cal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.day{background:#0b1622;border:1px solid #234;border-radius:10px;padding:8px 2px;font-size:12px}.day b{display:block;font-size:15px}
+.day.done{opacity:.45}.day.now{border-color:#ffd34d;box-shadow:0 0 12px #ffb30088}.day.big{grid-column:span 2;border-color:#ffd700;color:#ffd700}
+#modal{position:fixed;inset:0;background:#000c;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+#modal>div{background:#0d1622;border:1px solid #2a8cff;border-radius:16px;padding:16px;width:100%;max-width:360px}
+button.stat{width:100%;font:inherit;color:inherit;text-align:left;align-items:center}
+#cats{display:flex;gap:6px}#cats button{font-size:14px;padding:10px 4px}
+.promo{background:linear-gradient(90deg,#123a6b,#1f7fd6);border-radius:12px;padding:12px;margin:10px 0;font-weight:700}
+#find{width:100%;padding:12px;font:16px system-ui;background:#070a10;color:#fff;border:1px solid #234;border-radius:8px;margin:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+#burger{width:auto;margin:0;padding:8px 14px;font-size:24px;background:#14263a}
+#menu{background:#0b1622;border:1px solid #234;border-radius:12px;padding:6px 10px;margin:8px 0}
+#ava{width:96px;height:96px;border-radius:50%;object-fit:cover;mix-blend-mode:normal}
+#noava{width:96px;height:96px;border-radius:50%;background:#14263a;display:inline-flex;align-items:center;justify-content:center;font-size:44px}
+#nick{width:100%;padding:12px;font:16px system-ui;text-align:center;background:#070a10;color:#fff;border:1px solid #234;border-radius:8px;margin:8px 0}
+label.pick{display:block;color:#8fd0ff;padding:8px;cursor:pointer}
+.top{position:relative;gap:8px}.top h1{margin-right:auto;font-size:22px;white-space:nowrap}
+#me{width:auto;margin:0;padding:4px;background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;max-width:80px}
+#mini{width:38px;height:38px;border-radius:50%;background:#14263a center/cover;display:flex;align-items:center;justify-content:center;font-size:20px}
+#miniNick{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu{position:absolute;right:0;top:100%;width:180px;z-index:5;margin:0}
+.online{text-align:left;font-size:13px;margin:4px 0}.online i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-right:6px}
+#feed{display:flex;gap:6px;overflow-x:auto;min-height:20px}
+.drop{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;background:#05080d;border-bottom:3px solid;border-radius:8px;padding:6px;font-size:11px}
+.drop img{height:36px;max-width:100%;object-fit:contain}.drop b{font-size:26px;line-height:36px}.drop span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shade{position:fixed;inset:0;background:#000a;z-index:29}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;height:88vh;overflow-y:auto;background:#0d1622;border-top:2px solid #2a8cff;border-radius:20px 20px 0 0;padding:12px 16px 32px;z-index:30;transform:translateY(105%);visibility:hidden;transition:transform .3s,visibility .3s}
+#sheet.open{transform:none;visibility:visible}
+h2{font-size:18px;text-transform:uppercase;border-bottom:2px solid #2a8cff;box-shadow:0 8px 12px -10px #2a8cff;padding:8px}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;text-align:left}
+.card h4{margin:0;text-transform:uppercase}.card .pic{height:110px;display:flex;align-items:center;justify-content:center;font-size:56px;background:#000;border-radius:10px;margin:6px 0}
+.card .pic img{max-height:100%;object-fit:contain}.card button{width:auto;padding:8px 18px;background:none;border:1px solid #2a8cff;color:#8fd0ff;font-size:15px}
+.new{background:#2a8cff;font-size:11px;font-style:italic;padding:1px 6px;margin-left:4px}[hidden]{display:none!important}
+.stat{display:flex;justify-content:space-between;background:#0b1622;padding:12px;border-radius:10px;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>ICE CASE</h1><button id="me" aria-label="Профиль"><span id="mini">👤</span><span id="miniNick">Профиль</span></button><button id="burger" aria-label="Меню" aria-expanded="false">☰</button></div>
+
+<div class="online"><i></i>Онлайн: <b id="online">—</b></div>
+<div id="feed"></div><small id="noDrops">Здесь появятся выпавшие предметы</small>
+<section id="pageMenu">
+<div class="promo">🎁 Бесплатные монеты каждый день в ежедневном бонусе</div>
+<input id="find" type="search" placeholder="Что ищем?" aria-label="Поиск кейса">
+<div id="cats"></div>
+<h2 id="head"></h2>
+<div id="list"></div>
+<h2>Календарь наград</h2><div id="cal"></div>
+<button id="claim"></button>
+<button id="askNick" hidden>✏️ Придумай свой ник для топа</button>
+<h2>Топ игроков</h2><div id="top">Пока никого</div>
+<h2>Кто заходил</h2><div id="visitors">Пока никого</div>
+<p><small>✅ вошёл через Google или Discord · 🤖 Android · 🍏 iPhone/iPad · 💻 компьютер</small></p>
+</section>
+<section id="pageCase" hidden>
+<button id="back" class="alt">← Все кейсы</button>
+<h2 id="caseName">Ice Case</h2>
+<img id="caseImg" src="case.jpg" alt="Кейс">
+<p>Монеты: <b id="coins"></b></p>
+<div id="reel"><div id="strip"></div></div>
+<p id="result" aria-live="polite">&nbsp;</p>
+<button id="open">Открыть за 100 монет</button>
+<button id="mute" class="alt"></button>
+<button id="bonus" class="alt">Ежедневный бонус +500</button>
+<h3>Что может выпасть</h3><div id="odds"></div>
+</section>
+
+<p><small>Монеты игровые: их нельзя купить или вывести, предметы не имеют ценности. Неофициальный фан-сайт.</small></p>
+</main>
+<div id="shade" hidden></div>
+<div id="modal" hidden><div><div id="who"></div><button id="whoClose" class="alt">Закрыть</button></div></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Меню и профиль" inert>
+<button id="close" class="alt" aria-label="Закрыть">✕ Закрыть</button>
+<nav><button id="tabCase">🎁 Кейсы</button></nav>
+<section id="pageProf">
+<h3>Профиль</h3>
+<div id="auth"><button id="google">Войти через Google</button><button id="discord" style="background:#5865f2">Войти через Discord</button></div>
+<button id="out" class="alt" hidden>Выйти</button><p id="authMsg" aria-live="polite"></p>
+<img id="ava" alt="Аватарка" hidden><span id="noava">👤</span>
+<label class="pick">Выбрать аватарку<input id="file" type="file" accept="image/*" hidden></label>
+<input id="nick" maxlength="20" placeholder="Твой ник" aria-label="Ник">
+<div class="stat"><span>🧊 Осколки льда</span><b id="shards"></b></div>
+<div class="stat"><span>Монеты</span><b id="coins2"></b></div>
+<div class="stat"><span>Открыто кейсов</span><b id="opened"></b></div>
+<h3>Инвентарь</h3><div id="inv"></div>
+</section>
+</div>
+<script>
+const items=[
+{n:"Ice AK",v:1500,i:"ak.jpg",p:3,c:"#ffcc33"},
+{n:"Ice куртка",v:500,i:"jacket.jpg",p:10,c:"#d64dff"},
+{n:"Ice штаны",v:400,i:"pants.jpg",p:12,c:"#8847ff"},
+{n:"Осколок льда",v:40,e:"🧊",p:35,c:"#4b7bff"},
+{n:"Снежок",v:20,e:"❄️",p:40,c:"#8aa3ba"},
+{n:"Pirate RPG",v:2500,i:"p_rpg.jpg",c:"#ffcc33"},
+{n:"Pirate AK",v:1800,i:"p_ak.jpg",c:"#ff4d4d"},
+{n:"Пиратский камзол",v:600,i:"p_vest.jpg",c:"#d64dff"},
+{n:"Шляпа с маской",v:400,i:"p_hat.jpg",c:"#8847ff"},
+{n:"Пиратские сапоги",v:100,i:"p_boots.jpg",c:"#4b7bff"},
+{n:"Серебро 100",v:100,coin:100,e:"🪙",c:"#aab4c0"},
+{n:"Серебро 500",v:500,coin:500,e:"💰",c:"#cfd8e3"},
+{n:"Серебро 1000",v:1000,coin:1000,e:"💎",c:"#eef4ff"},
+{n:"Вышка",v:600,i:"r_tower.jpg",c:"#4b7bff"},
+{n:"Багги",v:1000,i:"r_buggy.jpg",c:"#8847ff"},
+{n:"Турель",v:1500,i:"r_turret.jpg",c:"#d64dff"},
+{n:"Вертолёт",v:3000,i:"r_heli.jpg",c:"#ff4d4d"},
+{n:"Оптимизация в Telegram",v:0,gold:1,e:"👑",c:"#ffd700"}];
+const $=id=>document.getElementById(id);
+const CASES=[
+{n:"Ice Case",cat:"Зимние",img:"case.jpg",price:100,wave:"sine",snd:[1319,1760,2093,2637],p:[3,10,12,35,40]},
+{n:"The Pirate's Case",cat:"Пиратские",img:"pirate.jpg",price:500,wave:"sawtooth",snd:[110,110,147,220],p:[0,0,0,0,0,3,7,15,25,50]},
+{n:"Raid Case",cat:"Рейд",img:"raid.jpg",price:600,wave:"square",snd:[196,147,98,392],p:[0,0,0,0,0,0,0,0,0,0,45,20,5,15,8,5,2]}];
+const BONUS={n:"Приз 7-го дня",bonus:1,img:"raid.jpg",price:0,wave:"sine",snd:[523,659,784,1047],p:[0,0,0,0,0,0,0,0,0,0,50,30,19.9,0,0,0,0,0.1]};
+let box=CASES[0];
+let s={coins:1000,inv:{},day:""},busy=false;
+try{s=Object.assign(s,JSON.parse(localStorage.getItem("icecase")))}catch(e){}
+const save=()=>{try{localStorage.setItem("icecase",JSON.stringify(s))}catch(e){}};
+const card=(x,t)=>`<div class="item" style="--c:${x.c}">${x.i?`<img src="${x.i}" alt="">`:`<b>${x.e}</b>`}<span>${x.n}${t||""}</span></div>`;
+const roll=()=>{let r=Math.random()*100;return items.find((x,i)=>(r-=box.p[i]||0)<0)||items[box.p.findIndex(v=>v>0)]};
+const today=()=>new Date().toDateString();
+function draw(){
+$("coins").textContent=$("coins2").textContent=s.coins;
+if(!busy){$("shards").textContent=s.inv["Осколок льда"]||0;
+$("opened").textContent=Object.values(s.inv).reduce((a,b)=>a+b,0);}
+$("open").disabled=busy||(box.bonus?!window.bonusReady():s.coins<box.price);
+$("bonus").disabled=s.day===today();
+if(!busy)$("inv").innerHTML=items.filter(x=>s.inv[x.n]).map(x=>card(x," ×"+s.inv[x.n])).join("")||"<small>Пока пусто</small>";
+}
+function choose(c){
+if(busy)return show("pageCase");
+box=c;
+$("caseName").textContent=c.n;$("caseImg").src=c.img;$("caseImg").className=c.img==="pirate.jpg"?"fade":"";
+$("open").textContent=c.bonus?"Крутить бесплатно":`Открыть за ${c.price} монет`;$("result").textContent="\u00a0";
+$("odds").innerHTML=items.map((x,i)=>c.p[i]?card(x," "+c.p[i]+"%"):"").join("");
+const st=$("strip");st.style.transition="none";st.style.transform="none";
+st.innerHTML=Array.from({length:6},()=>card(roll())).join("");
+draw();show("pageCase");
+}
+$("bonus").onclick=()=>{s.coins+=500;s.day=today();save();draw()};
+$("open").onclick=()=>{
+if(busy||(box.bonus?!window.bonusReady():s.coins<box.price))return;busy=true;
+if(box.bonus)window.bonusUsed();
+const list=Array.from({length:40},roll),win=list[35];
+s.coins-=box.price;s.inv[win.n]=(s.inv[win.n]||0)+1;save();
+const st=$("strip");st.style.transform="none";
+st.innerHTML=list.map(x=>card(x)).join("");
+$("result").textContent="Открываем…";draw();
+// сначала открывается кейс (тряска, вспышка, свой звук), потом крутка
+audio();
+const pic=$("caseImg");pic.classList.add("opening");
+if(pic.scrollIntoView)pic.scrollIntoView({behavior:"smooth",block:"center"});
+box.snd.forEach((f,i)=>tone(f,.35,box.wave,box.wave==="sine"?.2:.08,i*.18));
+setTimeout(()=>{
+pic.classList.remove("opening");
+const reel=$("reel"),end=35*110+55-reel.clientWidth/2+(Math.random()*90-45),half=reel.clientWidth/2;
+reel.classList.add("spin");$("result").classList.remove("pop");
+if(reel.scrollIntoView)reel.scrollIntoView({behavior:"smooth",block:"center"});
+let start,last=-1;
+const step=now=>{
+if(!start)start=now;
+const t=Math.min((now-start)/6000,1),x=end*(1-Math.pow(1-t,4)),i=Math.floor((x+half)/110);
+st.style.transform=`translateX(${-x}px)`;
+if(i!==last){last=i;tone(box.snd[0]<200?260:520+Math.random()*60,.04,box.wave,box.wave==="sine"?.12:.05)}
+if(t<1)return requestAnimationFrame(step);
+busy=false;reel.classList.remove("spin");
+if(win.coin){s.coins+=win.coin;save()}
+if(win.gold||win.v>=1500)burst(win.c);
+if(st.children[35])st.children[35].classList.add("win");
+fanfare(win.v);
+$("result").textContent=win.gold?"🏆 ГЛАВНЫЙ ПРИЗ: оптимизация! Напиши автору сайта в Telegram":"Выпало: "+win.n+" ("+win.v+" монет)";$("result").style.color=win.c;$("result").classList.add("pop");
+if(window.onDrop)onDrop(win);draw();
+};
+requestAnimationFrame(step);
+},1000);
+};
+// звуки создаются кодом, без файлов
+let ac;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f,len,type,vol,delay){
+if(!ac||s.mute)return;
+const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(delay||0);
+o.type=type;o.frequency.value=f;
+g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function fanfare(v){(v>=1000?[523,659,784,1047,1319]:v>=300?[523,659,784]:[392,523]).forEach((f,i)=>tone(f,.45,"sine",.2,i*.11))}
+function burst(color){for(let i=0;i<60;i++){const p=document.createElement("i");p.className="bit";
+p.style.cssText=`background:${color};--x:${Math.random()*360-180}px;--y:${Math.random()*-420+120}px;animation-delay:${Math.random()*.2}s`;
+document.body.append(p);setTimeout(()=>p.remove(),1800)}}
+const speaker=()=>$("mute").textContent=s.mute?"🔇 Звук выключен":"🔊 Звук включён";
+$("mute").onclick=()=>{s.mute=!s.mute;save();speaker()};speaker();
+const show=id=>["pageMenu","pageCase"].forEach(p=>$(p).hidden=p!==id);
+const sheet=open=>{$("sheet").classList.toggle("open",open);$("sheet").inert=!open;$("shade").hidden=!open;$("burger").setAttribute("aria-expanded",open);document.body.style.overflow=open?"hidden":""};
+$("burger").onclick=$("me").onclick=()=>sheet(true);
+$("close").onclick=$("shade").onclick=()=>sheet(false);
+addEventListener("keydown",e=>{if(e.key==="Escape")sheet(false)});
+$("tabCase").onclick=()=>{show("pageMenu");sheet(false)};
+const face=()=>{$("miniNick").textContent=s.nick||"Профиль";if(s.ava){$("mini").textContent="";$("mini").style.backgroundImage=`url(${s.ava})`;$("ava").src=s.ava;$("ava").hidden=false;$("noava").hidden=true}};
+$("nick").value=s.nick||"";$("nick").oninput=()=>{s.nick=$("nick").value;save();face()};
+$("file").onchange=()=>{const f=$("file").files[0];if(!f)return;
+const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+const c=document.createElement("canvas");c.width=c.height=200;const m=Math.min(im.width,im.height);
+c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,200,200);
+s.ava=c.toDataURL("image/jpeg",.85);save();face()};im.src=rd.result};rd.readAsDataURL(f)};
+face();
+const cats=["Зимние","Пиратские","Рейд","Оружие","Одежда"];
+const pick=c=>{
+$("cats").innerHTML=cats.map(n=>`<button class="${n===c?"":"alt"}" data-c="${n}">${n}</button>`).join("");
+cur=c;list();
+};
+let cur;
+const soon={"Зимние":[],"Пиратские":[],"Оружие":[],"Одежда":[]};
+function list(){
+const q=$("find").value.trim().toLowerCase();
+const all=CASES.filter(x=>x.cat===cur);
+$("head").textContent=cur+" кейсы";
+$("list").innerHTML=all.filter(x=>x.n.toLowerCase().includes(q)).map(x=>x.price
+?`<div class="card"><h4>${x.n}</h4><small>${x.p.filter(Boolean).length} предметов</small><span class="new">NEW</span><div class="pic"><img src="${x.img}" alt=""></div><button data-case="${x.n}">${x.price} монет</button></div>`
+:`<div class="card"><h4>${x.n}</h4><small>Скоро</small><div class="pic">🔒</div><button disabled>Скоро</button></div>`).join("")||(q?"<small>Ничего не найдено</small>":"<small>Скоро здесь будут кейсы</small>");
+}
+$("list").onclick=e=>{const c=CASES.find(x=>x.n===e.target.dataset.case);if(c)choose(c)};
+$("find").oninput=list;
+$("cats").onclick=e=>{if(e.target.dataset.c)pick(e.target.dataset.c)};
+$("back").onclick=()=>show("pageMenu");
+pick("Зимние");
+choose(CASES[0]);show("pageMenu");
+draw();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(()=>{
+const msg=t=>$("authMsg").textContent=t;
+const db=window.supabase&&SUPABASE_URL&&SUPABASE_KEY?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const login=async provider=>{
+if(!db)return msg("Вход не настроен: заполни config.js");
+const {error}=await db.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});
+if(error)msg("Ошибка входа: "+error.message);
+};
+$("google").onclick=()=>login("google");$("discord").onclick=()=>login("discord");
+window.db=db;
+if(!db)return;
+$("out").onclick=()=>db.auth.signOut();
+db.auth.onAuthStateChange((e,session)=>{
+const u=session&&session.user;
+$("auth").hidden=!!u;$("out").hidden=!u;
+if(!u)return msg("");
+const m=u.user_metadata||{},name=(m.full_name||m.name||"Игрок").slice(0,20);
+msg("Ты вошёл: "+name);
+if(!s.ava&&m.avatar_url){$("mini").textContent="";$("mini").style.backgroundImage=`url("${encodeURI(m.avatar_url)}")`;$("ava").src=m.avatar_url;$("ava").hidden=false;$("noava").hidden=true}
+face();
+});
+})();
+</script>
+<script src="bg.js"></script>
+<script src="live.js"></script>
+<script src="top.js"></script>
+<script src="cal.js"></script>
+</body>
+</html>
