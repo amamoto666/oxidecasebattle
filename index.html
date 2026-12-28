@@ -505,5 +505,23 @@ $("left").prepend($("ava"),$("noava"));
 $("right").append($("nick"),document.querySelector("label.pick"));
 }
   </script>
+  <style>
+#cats{overflow-x:auto}
+#cats button{flex:none;width:auto;padding:10px 14px}
+</style>
+<script>
+{
+cats.unshift("Все");
+const oldList=list;
+list=()=>{
+  const saved=CASES.map(x=>x.cat);
+  if(cur==="Все")CASES.forEach(x=>x.cat="Все");
+  oldList();
+  CASES.forEach((x,i)=>x.cat=saved[i]);
+};
+$("find").oninput=list;
+pick("Все");
+}
+</script>
 </body>
 </html>
