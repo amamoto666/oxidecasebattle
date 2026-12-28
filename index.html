@@ -293,22 +293,5 @@ face();
 <script src="live.js"></script>
 <script src="top.js"></script>
 <script src="cal.js"></script>
-  <button id="google-btn">Войти через Google</button>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const client = supabase.createClient(
-    'https://snjugcisnxhjilacutuc.supabase.co',
-    'sb_publishable_imAegNk3SsHer9S43MBPNw_zxlP2pMf'
-  );
-
-  document.getElementById('google-btn').addEventListener('click', async () => {
-    const { error } = await client.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: location.origin + location.pathname }
-    });
-    if (error) alert(error.message);
-  });
-</script>
 </body>
 </html>
