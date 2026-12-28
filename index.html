@@ -131,7 +131,7 @@ const items=[
 {n:"Снежок",v:20,e:"❄️",p:40,c:"#8aa3ba"},
 {n:"Pirate RPG",v:2500,i:"p_rpg.jpg",c:"#ffcc33"},
 {n:"Pirate AK",v:1800,i:"p_ak.jpg",c:"#ff4d4d"},
-{n:"Пиратский камзол",v:600,i:"p_vest.jpg",c:"#d64dff"},
+{n:"мвк нагрудник",v:600,i:"p_vest.jpg",c:"#d64dff"},
 {n:"Шляпа с маской",v:400,i:"p_hat.jpg",c:"#8847ff"},
 {n:"Пиратские сапоги",v:100,i:"p_boots.jpg",c:"#4b7bff"},
 {n:"Серебро 100",v:100,coin:100,e:"🪙",c:"#aab4c0"},
@@ -304,5 +304,14 @@ face();
 $("gateBtn").onclick=()=>$("google").click();
 if(window.db)db.auth.onAuthStateChange((e,session)=>{$("gate").hidden=!!session});
 </script>
+  <script>
+items[10].i="coin.jpg";
+items[10].n="Монеты 300";
+items[10].coin=items[10].v=300;
+items[10].c="#ffcc33";
+CASES[2].p.splice(10,7,10,0,0,45,24,15,6);
+BONUS.p.splice(10,3,99.9,0,0);
+choose(box);show("pageMenu");
+  </script>
 </body>
 </html>
