@@ -330,5 +330,64 @@ choose(CASES[0]);pick("Зимние");show("pageMenu");
 });
 save();choose(CASES[0]);show("pageMenu");
   </script>
+  <script>
+{
+const CHANNEL="https://t.me/oxidecasebattle";
+
+// сброс один раз
+if(s.upd!==2){Object.assign(s,{coins:0,inv:{},day:"",sub:false,upd:2});save()}
+
+// новые названия
+[[0,"Ледяной АК"],[1,"МВК нагрудник"],[2,"МВК штаны"],[13,"Карьер"],[16,"Коптер"]].forEach(([i,name])=>{
+  const old=items[i].n;
+  if(s.inv[old]){s.inv[name]=(s.inv[name]||0)+s.inv[old];delete s.inv[old]}
+  items[i].n=name;
+});
+items[13].c=items[16].c="#ff1a1a";
+Object.assign(items[10],{n:"Монеты 300",v:300,coin:300,i:"coin.jpg",c:"#ffcc33"});
+
+// шансы кейсов
+CASES[0].p=[3,10,12];
+CASES[2].p=[];
+[[13,1],[14,10],[15,30],[16,6],[10,3]].forEach(([i,p])=>CASES[2].p[i]=p);
+const add=(box,word,img,n,p,c)=>{
+  box.p[items.length]=p;
+  items.push({n:word+" "+n,v:n,coin:n,i:img,c});
+};
+add(CASES[0],"Монеты","coin.jpg",10,50,"#8aa3ba");
+add(CASES[0],"Монеты","coin.jpg",200,18,"#4b7bff");
+add(CASES[0],"Монеты","coin.jpg",500,7,"#ffcc33");
+add(CASES[2],"Купюры","cash.jpg",100,25,"#7fa86a");
+add(CASES[2],"Купюры","cash.jpg",300,15,"#4b7bff");
+add(CASES[2],"Купюры","cash.jpg",600,7,"#8847ff");
+add(CASES[2],"Купюры","cash.jpg",1500,3,"#ffcc33");
+BONUS.p.splice(10,3,99.9,0,0);
+
+// стили
+document.head.insertAdjacentHTML("beforeend",'<style>#strip .item img[src$=".jpg"][src^="c"],img[src="coin.jpg"],img[src="cash.jpg"]{mix-blend-mode:screen!important}.item[style*="#ff1a1a"],#strip .item[style*="#ff1a1a"]{background:radial-gradient(circle,#d11,#400)}</style>');
+
+// баланс возле ника
+$("shards").parentElement.hidden=$("coins2").parentElement.hidden=true;
+$("nick").insertAdjacentHTML("afterend",'<div><img src="coin.jpg" width="40" style="vertical-align:middle"> </div>');
+$("nick").nextElementSibling.append($("coins2"));
+$("miniNick").insertAdjacentHTML("afterend",'<b id="miniCoins"></b>');
+const bal=()=>$("miniCoins").textContent=s.coins;
+new MutationObserver(bal).observe($("coins2"),{childList:true});
+
+// 500 монет за подписку
+if(!s.sub){
+  $("find").insertAdjacentHTML("beforebegin",'<button id="sub">📢 Подписаться и получить 500 монет</button>');
+  let opened=false;
+  $("sub").onclick=()=>{
+    if(!opened){open(CHANNEL);opened=true;$("sub").textContent="Я подписался, забрать 500";return}
+    s.sub=true;s.coins+=500;save();draw();$("sub").remove();
+  };
+}
+const oldBonus=$("bonus").onclick;
+$("bonus").onclick=()=>s.sub?oldBonus():alert("Сначала подпишись на канал");
+
+save();choose(CASES[0]);pick("Зимние");show("pageMenu");bal();
+}
+  </script>
 </body>
 </html>
