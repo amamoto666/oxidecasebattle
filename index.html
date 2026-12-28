@@ -98,11 +98,11 @@ h2{font-size:18px;text-transform:uppercase;border-bottom:2px solid #2a8cff;box-s
 <p id="result" aria-live="polite">&nbsp;</p>
 <button id="open">Открыть за 100 монет</button>
 <button id="mute" class="alt"></button>
-<button id="bonus" class="alt">Ежедневный бонус +500</button>
+<button id="bonus" class="alt">Ежедневный бонус +300</button>
 <h3>Что может выпасть</h3><div id="odds"></div>
 </section>
 
-<p><small>Монеты игровые: их нельзя купить или вывести, предметы не имеют ценности. Неофициальный фан-сайт.</small></p>
+<p><small>Монеты игровые: их нельзя купить или вывести, предметы не имеют ценности. Неофициальный фан сайт.</small></p>
 </main>
 <div id="shade" hidden></div>
 <div id="modal" hidden><div><div id="who"></div><button id="whoClose" class="alt">Закрыть</button></div></div>
@@ -312,6 +312,15 @@ items[10].c="#ffcc33";
 CASES[2].p.splice(10,7,10,0,0,45,24,15,6);
 BONUS.p.splice(10,3,99.9,0,0);
 choose(box);show("pageMenu");
+  </script>
+  <script>
+[[10,50],[200,18],[500,7]].forEach(([n,p])=>{
+  CASES[0].p[items.length]=p;
+  items.push({n:"Монеты "+n,v:n,coin:n,i:"coin.jpg",c:"#ffcc33"});
+});
+CASES[0].p[3]=CASES[0].p[4]=0;
+document.head.insertAdjacentHTML("beforeend",'<style>#strip .item img[src="coin.jpg"]{mix-blend-mode:screen}</style>');
+choose(CASES[0]);pick("Зимние");show("pageMenu");
   </script>
 </body>
 </html>
