@@ -480,5 +480,30 @@ requestAnimationFrame(snow);
 draw();
 }
   </script>
+  <script>
+{
+document.head.insertAdjacentHTML("beforeend",`<style>
+#sheet{background:linear-gradient(160deg,#173e6e,#0a1526 45%);box-shadow:0 -10px 40px #2a8cff55}
+#close{display:block;width:auto;margin:0 0 10px auto;padding:8px 14px;font-size:14px}
+#card{display:flex;gap:14px;align-items:flex-start;padding:14px;margin-bottom:12px;background:#ffffff0f;border-radius:18px}
+#left{display:flex;flex-direction:column;align-items:center;gap:8px}
+#right{flex:1;min-width:0}
+#ava,#noava{width:84px;height:84px}
+#bal{display:flex;align-items:center;gap:6px;padding:5px 12px;background:#000;border-radius:20px;color:#ffd34d;font-weight:700;font-size:17px}
+#bal img{width:30px;mix-blend-mode:screen}
+#nick{margin:0 0 6px;text-align:left}
+#right .pick{text-align:left;padding:8px 2px}
+#sheet nav button,#pageProf .stat{border-radius:14px}
+</style>`);
+
+const oldBox=$("coins2").parentElement;
+$("pageProf").querySelector("h3").hidden=true;
+$("pageProf").insertAdjacentHTML("afterbegin",'<div id="card"><div id="left"><div id="bal"><img src="coin.jpg" alt="Монеты"></div></div><div id="right"></div></div>');
+$("bal").append($("coins2"));
+oldBox.hidden=true;
+$("left").prepend($("ava"),$("noava"));
+$("right").append($("nick"),document.querySelector("label.pick"));
+}
+  </script>
 </body>
 </html>
