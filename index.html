@@ -389,5 +389,41 @@ $("bonus").onclick=()=>s.sub?oldBonus():alert("Сначала подпишись
 save();choose(CASES[0]);pick("Зимние");show("pageMenu");bal();
 }
   </script>
+  <script>
+{
+// цены продажи
+[[0,200],[1,60],[2,50],[13,2000],[14,250],[15,400],[16,1000]].forEach(([i,v])=>items[i].v=v);
+
+document.body.insertAdjacentHTML("beforeend",'<div id="sellBox" hidden style="position:fixed;inset:0;z-index:60;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:100%;max-width:360px;background:#0d1622;border-radius:16px;padding:16px"><h3 id="sellName"></h3><button id="sellYes"></button><button id="sellNo" class="alt">Оставить</button></div></div>');
+
+const oldDraw=draw;
+draw=()=>{
+  oldDraw();
+  if(busy)return;
+  $("opened").textContent=+$("opened").textContent+(s.sold||0);
+  $("inv").innerHTML=items.map((x,i)=>!x.coin&&s.inv[x.n]?card(x," ×"+s.inv[x.n]).replace("<div",`<div data-i="${i}"`):"").join("")||"<small>Пока пусто</small>";
+};
+
+let pick;
+$("inv").onclick=e=>{
+  const el=e.target.closest("[data-i]");
+  if(!el||busy)return;
+  pick=items[el.dataset.i];
+  $("sellName").textContent=pick.n;
+  $("sellYes").textContent="Продать за "+pick.v;
+  $("sellBox").hidden=false;
+};
+$("sellNo").onclick=()=>$("sellBox").hidden=true;
+$("sellYes").onclick=()=>{
+  $("sellBox").hidden=true;
+  if(!s.inv[pick.n])return;
+  if(!--s.inv[pick.n])delete s.inv[pick.n];
+  s.sold=(s.sold||0)+1;
+  s.coins+=pick.v;
+  save();draw();
+};
+choose(box);show("pageMenu");
+}
+  </script>
 </body>
 </html>
