@@ -322,5 +322,13 @@ CASES[0].p[3]=CASES[0].p[4]=0;
 document.head.insertAdjacentHTML("beforeend",'<style>#strip .item img[src="coin.jpg"]{mix-blend-mode:screen}</style>');
 choose(CASES[0]);pick("Зимние");show("pageMenu");
   </script>
+  <script>
+["Ледяной АК","МВК нагрудник","МВК штаны"].forEach((name,i)=>{
+  const old=items[i].n;
+  if(s.inv[old]){s.inv[name]=(s.inv[name]||0)+s.inv[old];delete s.inv[old]}
+  items[i].n=name;
+});
+save();choose(CASES[0]);show("pageMenu");
+  </script>
 </body>
 </html>
