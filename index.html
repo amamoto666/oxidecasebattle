@@ -204,7 +204,7 @@ if(win.coin){s.coins+=win.coin;save()}
 if(win.gold||win.v>=1500)burst(win.c);
 if(st.children[35])st.children[35].classList.add("win");
 fanfare(win.v);
-$("result").textContent=win.gold?"🏆 ГЛАВНЫЙ ПРИЗ: оптимизация! Напиши автору сайта в Telegram":"Выпало: "+win.n+" ("+win.v+" монет)";$("result").style.color=win.c;$("result").classList.add("pop");
+$("result").textContent=win.gold?"🏆 ГЛАВНЫЙ ПРИЗ: оптимизация! Напиши автору сайта в Telegram":"Выпало: "https://t.me/oxideamamoto" ("+win.v+" монет)";$("result").style.color=win.c;$("result").classList.add("pop");
 if(window.onDrop)onDrop(win);draw();
 };
 requestAnimationFrame(step);
