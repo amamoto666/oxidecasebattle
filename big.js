@@ -1,7 +1,7 @@
 {
 // ЗАМЕНИ на свои ссылки
-const CHANNEL = "https://t.me/ВАШ_КАНАЛ";
-const ORDER = "https://t.me/ВАШ_НИК";
+const CHANNEL = "https://t.me/oxideamamoto";
+const ORDER = "https://t.me/amamoto666";
 
 document.head.insertAdjacentHTML("beforeend", `<style>
 .box{background:#ffffff0f;border-radius:16px;padding:12px;margin:10px 0;text-align:left}
@@ -17,7 +17,7 @@ $("find").insertAdjacentHTML("beforebegin",
 $("list").insertAdjacentHTML("afterend",
   `<div class="box"><b>Поддержать проект</b>
   <button id="news" class="alt">📢 Новости и промо в Telegram</button>
-  <button id="order" class="alt">⚙️ Заказать оптимизацию ПК</button>
+  <button id="order" class="alt">⚙️ Заказать оптимизацию </button>
   <button id="ads" class="alt">🤝 Реклама на сайте</button></div>`);
 $("news").onclick = () => open(CHANNEL);
 $("order").onclick = $("ads").onclick = () => open(ORDER);
